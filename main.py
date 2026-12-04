@@ -1,5 +1,5 @@
-import json,os,sys,urllib.request as r,urllib.error as e
-U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit("MAKEFUN_ENV_URL is not set")
+import json,os,sys,urllib.request as r
+U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit(1)
 A=[-1]*128;B=[-1]*128
 for s in range(32):
  q=s//4;f=(s%4)*2+q%2
@@ -11,11 +11,8 @@ for s in range(32):
 V=[0,0,2,4,7,11,16,0]
 X=[0]*32;Y=[0]*32
 for s in range(32):
- q=s//4;f=(s%4)*2+q%2;v=V[q]
- if 2<=q<=5 and 2<=f<=5:v+=3
- if f==0 or f==7:v-=1
- if q==0:v+=8 if f in(2,6) else 4 if f==4 else 0
- X[s]=v;Y[s]=3*(min(f,7-f)+min(q,7-q))-6
+ q=s//4;f=(s%4)*2+q%2
+ X[s]=V[q]+3*(2<=q<=5 and 2<=f<=5)-(f in(0,7))+8*(q==0 and f in(2,6))+4*(q==0 and f==4);Y[s]=3*(min(f,7-f)+min(q,7-q))-6
 Z=100000;T={};N=0;L=0;W=False
 def Q(n):return (int(n[1])-1)*4+((ord(n[0])-97)>>1)
 def D(a,s,k,c,t,o,p,u):
@@ -47,12 +44,12 @@ def E(b,w,k):
  a=0;p=0;m=b
  while m:
   l=m&-m;s=l.bit_length()-1;m^=l
-  if (k>>s)&1:a+=300;p+=Y[s]
+  if (k>>s)&1:a+=200;p+=Y[s]
   else:a+=100;p+=X[s]
  m=w
  while m:
   l=m&-m;s=l.bit_length()-1;m^=l
-  if (k>>s)&1:a-=300;p-=Y[31-s]
+  if (k>>s)&1:a-=200;p-=Y[31-s]
   else:a-=100;p-=X[31-s]
  return a+p+a*(24-(b|w).bit_count())//96
 def M(b,w,k,c,f,t,p,z):
@@ -115,7 +112,7 @@ def p(a,b):
  q=r.Request(U+a,data=json.dumps(b).encode(),headers={"content-type":"application/json"})
  try:
   with r.urlopen(q) as x:return json.load(x)
- except e.HTTPError as ex:sys.exit(ex.code)
+ except:sys.exit(1)
 def C(o,lg):
  q=o.split();b=w=k=0
  for i,ch in enumerate(q[0]):
@@ -140,4 +137,4 @@ while True:
  if g["status"]=="done":break
  while g["status"]=="your_move":
   g=p("/move",{"game":g["game"],"move":C(g["position"],g["legal_moves"])})
-print(f"done: {g.get('wins')} won, {g.get('draws')} drawn, {g.get('losses')} lost",file=sys.stderr)
+print(g,file=sys.stderr)
